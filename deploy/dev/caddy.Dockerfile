@@ -49,6 +49,8 @@ FROM caddy@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f7
 # constraint fails the build when no repository has it. Each goes when the pin moves to an image that
 # carries its fix.
 # CVE-2026-107891 (High, found 2026-11-05): musl 1.2.5-r23; Alpine ships the fix as 1.2.5-r24.
+# CVE-2026-88823, CVE-2026-95691, CVE-2026-95692 and CVE-2026-107496 (High, found 2026-11-24):
+# libcrypto3 and libssl3 3.5.8-r0; Alpine ships the fixes as 3.5.9-r1.
 RUN apk add --no-cache 'zlib>=1.3.2-r1' 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' \
-      'musl>=1.2.5-r24' 'musl-utils>=1.2.5-r24'
+      'musl>=1.2.5-r24' 'musl-utils>=1.2.5-r24' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1'
 COPY --from=build /usr/bin/caddy /usr/bin/caddy
