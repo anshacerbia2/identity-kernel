@@ -25,13 +25,13 @@ services:
     networks: [internal]
 
   keycloak:
-    # The kernel image: quay.io/keycloak/keycloak:26.7.5, the digest in image/keycloak.ref, with this
+    # The kernel image: quay.io/keycloak/keycloak:26.8.2, the digest in image/keycloak.ref, with this
     # repository's login theme (TDD-identity-kernel-005). `docker compose up -d --build` rebuilds it.
     build:
       context: ../..
       dockerfile: image/Dockerfile
       args:
-        KEYCLOAK_IMAGE: quay.io/keycloak/keycloak@sha256:37dbaf6f0722c9ec246335f36e1ef8b2e6cb960f7c27e0d8c615121a3d475a85
+        KEYCLOAK_IMAGE: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
       # The commit this image was built from, read back by deploy-dev from the image the running
       # container uses. CI passes GITHUB_SHA; on a server: BUILD_REVISION=$(git rev-parse HEAD)
       # (TDD-identity-kernel-005 §Images the Stack Runs).
