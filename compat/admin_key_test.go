@@ -96,6 +96,26 @@ func masterKeyClient(t *testing.T, a *admin, clientID string, key kcadmin.Client
 		[]map[string]any{role}, http.StatusNoContent); err != nil {
 		t.Fatalf("granting the admin role: %v", err)
 	}
+	// From 26.8.2 the Admin REST API accepts a token only when it carries the kc-admin-api scope and its
+	// audience; Keycloak assigns that scope to admin-cli and security-admin-console alone, so an
+	// account of our own is given it, as create-apply-client.sh gives realm-apply's. Releases without
+	// the scope (26.7.x) need nothing.
+	var scopes []struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	if err := a.getJSON("/admin/realms/master/client-scopes", &scopes); err != nil {
+		t.Fatalf("reading the master realm's client scopes: %v", err)
+	}
+	for _, s := range scopes {
+		if s.Name != "kc-admin-api" {
+			continue
+		}
+		if _, err := a.call(http.MethodPut, "/admin/realms/master/clients/"+uuid+"/default-client-scopes/"+s.ID,
+			nil, http.StatusNoContent); err != nil {
+			t.Fatalf("assigning the kc-admin-api scope: %v", err)
+		}
+	}
 	return uuid
 }
 
