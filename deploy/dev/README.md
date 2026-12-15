@@ -286,6 +286,22 @@ migrated database (TDD-identity-kernel-005 §Determining the Rollback Boundary).
 git pull && docker compose up -d --build --wait
 ```
 
+**Upgrading from 26.7 to 26.8.2.** Keycloak 26.8.2 accepts an Admin REST API token only when it carries
+the `kc-admin-api` audience, which a new client scope gives; Keycloak assigns that scope to `admin-cli`
+and the admin console only. Service accounts made before the upgrade lack it, and every admin call they
+make answers 401 until they get it. Once the upgraded kernel is up, run once for each existing one:
+
+```sh
+./admin-api-scope.sh                                                  # realm-apply, master realm
+./admin-api-scope.sh identity-control scnehaux                        # identity-control
+./admin-api-scope.sh identity-control-registration scnehaux           # its registration account
+```
+
+Each run is idempotent and does nothing on a release without the scope. `create-apply-client.sh` runs it
+for a new realm-apply account. The realm definition also lists the protocol mapper types a client
+administrator may manage (`allowedProtocolMapperTypesForClientAdministrators`), which 26.8.2 restricts to
+realm administrators otherwise; realm-apply writes it on its next run (TDD-identity-kernel-005 1.17.0).
+
 Postgres keeps the realm, users, and keys across restarts and upgrades. Back up the
 `postgres` volume before an upgrade either way ([Backups](#backups)). Redeploying the previous image is a recovery
 only when the release record says `reversible`; when it says `irreversible-after-start`, the
