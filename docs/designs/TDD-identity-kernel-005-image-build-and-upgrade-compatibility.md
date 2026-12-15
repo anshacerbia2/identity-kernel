@@ -3,12 +3,12 @@ doc_meta:
   id: TDD-identity-kernel-005
   title: Image Build, Digest Pinning, and Upgrade Compatibility
   owner: Identity Platform Team
-  version: 1.16.2
+  version: 1.16.3
   status: approved
   classification: restricted
   review_cycle_days: 90
   created_date: 2026-08-11
-  last_reviewed: 2026-11-13
+  last_reviewed: 2026-12-15
   parent_sad: SAD-001
 ---
 
@@ -496,6 +496,8 @@ after detection. Whether a statement is true, and whether Table 1 was read corre
 **1.16.1: libxslt and krb5-libs (2026-11-11).** The scan of 2026-11-11 found libxslt 1.1.43-r3 (CVE-2026-125350, in the KEV since 2026-11-10; CVE-2026-87636; CVE-2026-9947) and krb5-libs 1.22.2-r1 (nine High) in the PostgreSQL base. The proxy and realm-apply do not carry either package at a vulnerable version. The database image waits under `affected` rules reviewed by 2026-11-14: CVE-2026-125350 has no Vulnrichment record yet, so the strictest row for an image not exposed and in the KEV applies, 3 days. The pin moves to the PostgreSQL 17.12 image, scheduled for 2026-11-12, if it carries the fixes; if it is not published by 2026-11-13, the database runs an image built from the pinned one with the upgrade line (rule 10).
 
 **1.16.2: PostgreSQL 17.12 (2026-11-13).** `postgres:17.12-alpine3.24` was published on 2026-11-12 (`sha256:34261f594522cf41dfcb76aefd42b9d201098b0e6b23c9c68733f169e4218b6f`), the upstream rebuild rule 10 waited for. The pin moves to it in `deploy/dev/compose.yaml` and the `compat` workflow. The image scan of the branch ([run 43410490762](https://github.com/anshacerbia2/identity-kernel/actions/runs/43410490762)) finds none of zlib CVE-2026-4738, libxslt CVE-2026-125350 (in the KEV), CVE-2026-87636 and CVE-2026-9947, or the nine krb5-libs findings, so the thirteen database exceptions go. Under STD-GLB-009 rule 8 as changed on 2026-11-12, the findings close on the development server when it runs this pin, not at this merge; libxslt's time ends on 2026-11-14 (ISMS-008 NC-5).
+
+**1.16.3: the findings of 2026-11-19 to 2026-12-11 (2026-12-15).** The daily scan failed from 2026-11-19 and nobody read its alert for three weeks (ISMS-008). The `affected` rules for Guava and the JDK passed their review date of 2026-11-30 unread, and from then the rule check failed before the scan ran, so it hid the other findings. This change fixes what the stack's own images can fix. The proxy (Alpine 3.23) and realm-apply (Alpine 3.24) upgrade libcrypto3 and libssl3 to 3.5.9-r1 (CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496) and busybox, busybox-binsh and ssl_client to their branch's fixed version, 1.37.0-r31 and 1.37.0-r32 (CVE-2026-140044). The proxy's build stage moves to `caddy:2.11.9-builder-alpine` (go1.27.5) and replaces x/net with v0.64.0, for GO-2026-7052 (CVE-2026-97047, unbounded CPU when a reverse proxy forwards many trailers); it still builds Caddy v2.11.7, and its check requires both versions. The database pin moves to the upstream rebuild of 2026-12-10 (`sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c`), which fixes OpenSSL and libxml2 but carries busybox 1.37.0-r31: three `affected` rules hold it until 2027-02-09, reviewed by 2027-01-08 to move the pin, or else to build from it with the upgrade line (rule 10). The Guava rule is decided again: no Keycloak release carries Guava 33.7.2, and keycloak/keycloak#54110 was closed as a duplicate of #54855, still open, so it is reviewed by 2027-01-12. The JDK rule is reviewed by 2026-12-31 for the move to Keycloak 26.8.2 (1.17.0), whose compatibility suite runs in its own change. Each finding closes on the development server when it runs these images (STD-GLB-009 rule 8).
 
 ### The Build Context (1.12.0)
 
