@@ -56,3 +56,57 @@ ignore:
       image on each release. Decided again on 2026-12-11, after the review date of 2026-11-30 passed
       unread: the move of image/keycloak.ref to Keycloak 26.8.2 (rebuilt upstream 2026-12-07) is the fix,
       and its compatibility suite runs in its own pull request; reviewed by 2026-12-31 for that move. TDD-identity-kernel-005 1.15.0 §Images the Stack Runs.
+  # The database image, pulled and not built: busybox 1.37.0-r31 is in the 2026-12-10 rebuild.
+  # realm-apply (Alpine 3.24) installs 1.37.0-r32, and the proxy (Alpine 3.23) 1.37.0-r31, which is
+  # that branch's fixed version, so neither carries a version these rules suppress.
+  - vulnerability: CVE-2026-140044
+    package:
+      name: busybox
+      version: 1.37.0-r31
+      type: apk
+      location: /lib/apk/db/installed
+    reason: >-
+      review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
+      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
+      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
+      days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
+      carries the fix; if none has by then, the stack builds its own image from the pinned one with
+      the upgrade line (rule 10). Not asked of the upstream: the official images rebuild on their
+      maintainers' schedule. TDD-identity-kernel-005 §Images the Stack Runs.
+  - vulnerability: CVE-2026-140044
+    package:
+      name: busybox-binsh
+      version: 1.37.0-r31
+      type: apk
+      location: /lib/apk/db/installed
+    reason: >-
+      review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
+      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
+      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
+      days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
+      carries the fix; if none has by then, the stack builds its own image from the pinned one with
+      the upgrade line (rule 10). Not asked of the upstream: the official images rebuild on their
+      maintainers' schedule. TDD-identity-kernel-005 §Images the Stack Runs.
+  - vulnerability: CVE-2026-140044
+    package:
+      name: ssl_client
+      version: 1.37.0-r31
+      type: apk
+      location: /lib/apk/db/installed
+    reason: >-
+      review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
+      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
+      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
+      days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
+      carries the fix; if none has by then, the stack builds its own image from the pinned one with
+      the upgrade line (rule 10). Not asked of the upstream: the official images rebuild on their
+      maintainers' schedule. TDD-identity-kernel-005 §Images the Stack Runs.

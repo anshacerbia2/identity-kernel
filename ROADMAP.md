@@ -115,6 +115,9 @@ and context switch mechanism — are exercised here but decided in `identity-con
     (RHSA-2026:88349). Not upgraded in the ubi9 stage, because a `COPY` cannot remove the old JDK
     directory or move its `alternatives` links. Not exposed, not in the KEV, Automatable no, partial:
     by 2027-01-29
+  Decided again on 2026-12-15, after the review date passed unread (TDD-005 1.16.3): Guava is reviewed by 2027-01-12 (keycloak/keycloak#54110 closed as a duplicate of #54855, still open), and the JDK by 2026-12-31 for the move to Keycloak 26.8.2.
+- ✅ **The findings of 2026-11-19 to 2026-12-11 in the proxy, realm-apply and the database.** OpenSSL (four High) and busybox in the proxy and realm-apply, GO-2026-7052 in the proxy's Caddy build (go1.27.5, x/net v0.64.0), and OpenSSL and libxml2 in the database through the upstream rebuild of 2026-12-10 (TDD-005 1.16.3). Each closes on the development server when it runs these images (STD-GLB-009 rule 8).
+- ⏳ **busybox in the database image.** The rebuild of 2026-12-10 carries busybox 1.37.0-r31 (CVE-2026-140044); `affected` until 2027-02-09, reviewed by 2027-01-08 to move the pin or build from it with the upgrade line.
 - ⏳ **An alert on a failed scheduled scan.** The scan failed for five days before anyone read it
 - ⏳ **Caddy's source build ends with a release.** caddyserver/caddy#8179 moved x/net to v0.60.0 on
   2026-10-09; no release carries it yet (v2.11.7 is the latest). When one does, built with Go 1.26.9 or
