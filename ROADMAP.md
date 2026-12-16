@@ -79,9 +79,10 @@ and context switch mechanism — are exercised here but decided in `identity-con
   daily scan of 2026-10-17 (run 39020523059) failed on `pcre2` 10.40-6.el9 in Keycloak 26.7.5's base,
   fixed in 10.40-7.el9_8 (RHSA-2026:81532: CVE-2026-103111, CVE-2026-86145, CVE-2026-89161).
   `image/Dockerfile` upgrades it in a digest-pinned ubi9 stage, by Keycloak's documented RPM pattern
-- ⏳ **The `pcre2` stage ends with the Keycloak pin.** No 26.7 release carries the fix; 26.8.1 does.
+- ✅ **The `pcre2` stage ends with the Keycloak pin.** No 26.7 release carries the fix; 26.8.1 does.
   When `image/keycloak.ref` moves to an image with 10.40-7.el9_8 or later, the ubi9 stage, its `COPY`
-  and the allowance in `scripts/image-build-compare.py` go
+  and the allowance in `scripts/image-build-compare.py` go. Done 2026-12-15 with Keycloak 26.8.2, which carries
+  pcre2 and ca-certificates fixed: the stage now upgrades `glibc` alone, and the allowance names glibc's files (TDD-005 1.17.0)
 - ✅ **Two Critical findings with a fix, rebuilt the day they were found** (added 2026-10-24;
   TDD-005 1.14.0 §Images the Stack Runs; STD-GLB-009 §Container Images rules 4, 8 and 10). The scan
   of 2026-10-24 (run 40140571183 on main) failed with nothing here changed:
@@ -107,7 +108,7 @@ and context switch mechanism — are exercised here but decided in `identity-con
   requires musl 1.2.6-r3; the PostgreSQL pin moved to the 17.11-alpine3.24 rebuild of 2026-11-06, closing
   CVE-2026-85091. The proxy is publicly exposed and the fix came five days after detection. Open: zlib
   CVE-2026-4738 in the database image, `affected` until the PostgreSQL 17.12 image, review 2026-11-20. Added 2026-11-11: libxslt (CVE-2026-125350, in the KEV) and krb5-libs in the PostgreSQL base; the migrate stage upgrades both, and the database image waits under `affected` rules until 2026-11-14 for the PostgreSQL 17.12 image, or runs an image built from the pin with the upgrade line. Closed here on 2026-11-13: the pin moved to PostgreSQL 17.12, which carries the zlib, libxslt and krb5-libs fixes, and the database exceptions went (TDD-005 1.16.2); each closes on the development server when it runs the new pin (STD-GLB-009 rule 8, ISMS-008 NC-5).
-- ⏳ **Two findings in Keycloak 26.7.5 wait for the next `image/keycloak.ref` move** (added 2026-10-31;
+- ⏳ **Two findings in Keycloak 26.7.5 wait for the next `image/keycloak.ref` move; one, Guava, still waits** (added 2026-10-31;
   TDD-005 1.15.0). `.grype.yaml` holds an `affected` statement for each, reviewed by 2026-11-30:
   - `guava` 33.5.0-jre, CVE-2026-102554, fixed in 33.7.2, which no Keycloak release carries yet
     (keycloak/keycloak#54110). Not exposed, not in the KEV, Automatable no, partial: by 2027-01-26;
@@ -1166,8 +1167,12 @@ the SoA in ISMS-005 change together.
   `scheduled-failure` and assigned to the repository owner's account, so GitHub notifies it whatever
   its watch settings; a further failure comments on it, and the next scheduled run that passes
   closes it. In effect from its merge, because `workflow_run` reads the default branch.
-- ⏳ **Secret scanning in CI** (T5, R7; by 15 December 2026), as STD-IAM-001 §5 lists. Today nothing
-  scans a change for a secret before it reaches this public repository.
+- ✅ **Secret scanning in CI** (T5, R7; due 15 December 2026, done 16 December 2026, one day late), as STD-IAM-001 §5 lists.
+  `.github/workflows/secret-scan.yml` runs `scripts/secret-scan.sh` on every push and pull request: gitleaks 8.30.1,
+  pinned by the SHA-256 its release publishes, scans the whole history with findings redacted in the public log.
+  `.gitleaks.toml` extends the default rules and allows only findings that are not secrets, each by path and, where it
+  can, by rule and match, with the reason. The first scan found no secret. GitHub's secret scanning and push protection
+  are on as well (enabled 16 December 2026), with no open alert.
 - ⏳ **The shared workflows are called at a pinned commit** (T6, R14; by 31 December 2026). Today
   `linter.yml` and `deploy-dev-skeleton.yml` are called from scnehaux-architecture's `main` branch,
   so a change there changes what this repository's CI runs.
