@@ -7,8 +7,8 @@
 #
 # Bases pinned by digest, with the tag each was resolved from beside it.
 
-# golang:1.26.9-alpine
-FROM golang@sha256:cdfd4fe2da6b225d8b40c6b7a105736e548e83ff56d5d8f9394446eeb5eb84e0 AS build
+# golang:1.26.12-alpine, resolved from Docker Hub on 2026-12-16
+FROM golang@sha256:426fae1bef2c468880e78a07e6d4ebf66488d516850a135b8fa2e8abdf45f3dd AS build
 WORKDIR /src
 # The module has no dependencies, so there is nothing to download: no proxy is involved, and a
 # network that intercepts one does not break this build.

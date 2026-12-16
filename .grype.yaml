@@ -40,7 +40,7 @@ ignore:
       the time ends. Moved to 33.6.0-jre on 2026-12-15 with image/keycloak.ref: Keycloak 26.8.2 carries
       it, still below the fix, so the move is not the remediation and the time stays 2027-01-26.
       TDD-identity-kernel-005 1.17.0 §Images the Stack Runs.
-  # The database image, pulled and not built: busybox 1.37.0-r31 is in the 2026-12-10 rebuild.
+  # The database image, pulled and not built: busybox 1.37.0-r31 is in the 2026-12-10 rebuild and in that of 2026-12-16.
   # realm-apply (Alpine 3.24) installs 1.37.0-r32, and the proxy (Alpine 3.23) 1.37.0-r31, which is
   # that branch's fixed version, so neither carries a version these rules suppress.
   - vulnerability: CVE-2026-140044
@@ -51,10 +51,10 @@ ignore:
       location: /lib/apk/db/installed
     reason: >-
       review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
-      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
-      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      (postgres@sha256:4d7624c35de186e00bff1f2f8af971310fb6f9e4e2ca2bdc370c33012839cf22, rebuilt
+      upstream 2026-12-16, which still carries 1.37.0-r31), the database in deploy/dev/compose.yaml: action: move the pin to the
       official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
-      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.15);
       Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
       days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
       carries the fix; if none has by then, the stack builds its own image from the pinned one with
@@ -68,10 +68,10 @@ ignore:
       location: /lib/apk/db/installed
     reason: >-
       review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
-      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
-      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      (postgres@sha256:4d7624c35de186e00bff1f2f8af971310fb6f9e4e2ca2bdc370c33012839cf22, rebuilt
+      upstream 2026-12-16, which still carries 1.37.0-r31), the database in deploy/dev/compose.yaml: action: move the pin to the
       official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
-      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.15);
       Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
       days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
       carries the fix; if none has by then, the stack builds its own image from the pinned one with
@@ -85,10 +85,10 @@ ignore:
       location: /lib/apk/db/installed
     reason: >-
       review-by 2027-01-08: affected: detected 2026-12-11: postgres:17.12-alpine3.24
-      (postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c, rebuilt
-      upstream 2026-12-10), the database in deploy/dev/compose.yaml: action: move the pin to the
+      (postgres@sha256:4d7624c35de186e00bff1f2f8af971310fb6f9e4e2ca2bdc370c33012839cf22, rebuilt
+      upstream 2026-12-16, which still carries 1.37.0-r31), the database in deploy/dev/compose.yaml: action: move the pin to the
       official image that carries busybox 1.37.0-r32, which Alpine ships. BOD 26-04: not publicly
-      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.10);
+      exposed (internal network only, no published port); not in the KEV (catalog 2026.12.15);
       Vulnrichment (CISA ADP) Automatable yes, Technical Impact partial, Exploitation none, so 60
       days from detection: by 2027-02-09. Reviewed by 2027-01-08 to move the pin once a rebuild
       carries the fix; if none has by then, the stack builds its own image from the pinned one with
