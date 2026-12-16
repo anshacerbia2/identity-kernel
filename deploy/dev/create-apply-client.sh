@@ -49,6 +49,8 @@ kcadm create clients -r master \
 	-s directAccessGrantsEnabled=false \
 	-s implicitFlowEnabled=false >/dev/null
 kcadm add-roles -r master --uusername "service-account-$client_id" --rolename admin
+# Keycloak 26.8.2 and later accept an admin token only with the kc-admin-api scope.
+./admin-api-scope.sh "$client_id"
 
 # The key is installed by the same tool every client uses, which also regenerates, unprinted, the
 # secret Keycloak gave the new client by default.

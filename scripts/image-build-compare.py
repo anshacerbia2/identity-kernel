@@ -8,10 +8,9 @@ compare reads the two OCI archives the builds wrote, build-1.tar and build-2.tar
 
   1. requires the pinned upstream image's layers, unchanged, at the bottom of both;
   2. requires the layers above them, the ones this repository adds, to hold only Keycloak's build
-     output (lib/quarkus), this repository's theme, byte for byte as git holds it, the pcre2 and
-     ca-certificates upgrades image/Dockerfile makes (pcre2's libraries, licences and build-id links;
-     ca-certificates' public trust anchors, the trust store extracted from them, and its links; and
-     the rpm database), and the entrypoint image/start.sh, byte for byte as git holds it, and no file that
+     output (lib/quarkus), this repository's theme, byte for byte as git holds it, the glibc upgrade
+     image/Dockerfile makes (the files of glibc, glibc-common and glibc-langpack-en, their build-id
+     links, and the rpm database), and the entrypoint image/start.sh, byte for byte as git holds it, and no file that
      could carry a key, a certificate, a realm export or an environment file;
   3. compares the two builds file by file. Equal digests pass at once. Otherwise every difference
      outside Keycloak's build output fails, and the differences inside it are recorded: Quarkus writes
@@ -30,35 +29,38 @@ import tarfile
 import zipfile
 
 # What the kernel's own layers may hold. Parents of these directories may appear as entries too.
-# The pcre2 upgrade in image/Dockerfile (STD-GLB-009 1.8.0 rule 10, TDD-identity-kernel-005 §Images the
-# Stack Runs) adds the two packages' files and the rpm database that records them; it goes, with these
-# prefixes, when image/keycloak.ref moves to a Keycloak image that carries the fix.
-PCRE2_PREFIXES = (
-    "usr/lib64/libpcre2-",
-    "usr/share/licenses/pcre2-syntax/",
-    "var/lib/rpm/rpmdb.sqlite",
+# The glibc upgrade in image/Dockerfile (CVE-2026-136270, found 2026-12-11; STD-GLB-009 1.8.0 rule 10,
+# TDD-identity-kernel-005 §Images the Stack Runs) adds the files of glibc, glibc-common and
+# glibc-langpack-en 2.34-290.el9_9.2, as UBI 9's file lists name them, the caches their scriptlets
+# write, and the rpm database that records them; these go, with the stage, when image/keycloak.ref
+# moves to a Keycloak image that carries the fix. Three are configuration named .conf, so they are
+# allowed by name and the key and credential suffixes below do not apply to them.
+GLIBC_FILES = (
+    "etc/gai.conf", "etc/ld.so.cache", "etc/ld.so.conf", "etc/nsswitch.conf", "etc/rpc",
+    "usr/bin/catchsegv", "usr/bin/gencat", "usr/bin/getconf", "usr/bin/getent", "usr/bin/iconv",
+    "usr/bin/ld.so", "usr/bin/ldd", "usr/bin/locale", "usr/bin/localedef", "usr/bin/pldd",
+    "usr/bin/sotruss", "usr/bin/sprof", "usr/bin/tzselect", "usr/bin/zdump",
+    "usr/sbin/iconvconfig", "usr/sbin/ldconfig", "usr/sbin/zic",
+    "usr/lib64/ld-linux-x86-64.so.2", "usr/lib64/libBrokenLocale.so.1", "usr/lib64/libSegFault.so",
+    "usr/lib64/libanl.so.1", "usr/lib64/libc.so.6", "usr/lib64/libc_malloc_debug.so.0",
+    "usr/lib64/libdl.so.2", "usr/lib64/libm.so.6", "usr/lib64/libmemusage.so", "usr/lib64/libmvec.so.1",
+    "usr/lib64/libnss_compat.so.2", "usr/lib64/libnss_dns.so.2", "usr/lib64/libnss_files.so.2",
+    "usr/lib64/libpcprofile.so", "usr/lib64/libpthread.so.0", "usr/lib64/libresolv.so.2",
+    "usr/lib64/librt.so.1", "usr/lib64/libthread_db.so.1", "usr/lib64/libutil.so.1",
+    "usr/share/locale/locale.alias", "usr/share/locale/en_GB/LC_MESSAGES/libc.mo",
 )
-# Each entry here must be a link to one of the pcre2 libraries.
+GLIBC_PREFIXES = (
+    "usr/lib64/audit/", "usr/lib64/gconv/", "usr/libexec/getconf/", "usr/lib/locale/",
+    "usr/share/i18n/", "usr/share/licenses/glibc/", "var/lib/rpm/rpmdb.sqlite",
+)
+# Each entry here must be a link to one of the glibc files.
 BUILD_ID_PREFIX = "usr/lib/.build-id/"
-# The ca-certificates upgrade in image/Dockerfile (CVE-2026-114406, found 2026-10-24) adds the package's
-# files and the trust store extracted from them; it goes with the pcre2 prefixes' rule. They are public
-# trust anchors, so the key and certificate suffixes below do not apply to them; a private key in any of
-# them fails instead.
-CA_CERTIFICATES_PREFIXES = (
-    "etc/pki/ca-trust/", "usr/share/pki/ca-trust-source/", "usr/share/pki/ca-trust-legacy/",
-)
-CA_CERTIFICATES_FILES = (
-    "etc/pki/java/cacerts", "etc/pki/tls/cert.pem", "etc/pki/tls/certs/ca-bundle.crt",
-    "etc/pki/tls/certs/ca-bundle.trust.crt", "etc/ssl/cert.pem", "etc/ssl/certs", "etc/ssl/ct_log_list.cnf",
-    "etc/ssl/openssl.cnf", "usr/bin/ca-legacy", "usr/bin/update-ca-trust",
-)
 # The entrypoint that refuses to start without the realm signing keystore (TDD-identity-kernel-002
 # 1.2.0 §Startup as Built), and the file git holds it as.
 ENTRYPOINT = "opt/scnehaux/start.sh"
 ENTRYPOINT_SOURCE = "image/start.sh"
 ALLOWED_PREFIXES = (
-    "opt/keycloak/lib/quarkus/", "opt/keycloak/themes/scnehaux/", *PCRE2_PREFIXES, BUILD_ID_PREFIX, ENTRYPOINT,
-    *CA_CERTIFICATES_PREFIXES,
+    "opt/keycloak/lib/quarkus/", "opt/keycloak/themes/scnehaux/", *GLIBC_PREFIXES, BUILD_ID_PREFIX, ENTRYPOINT,
 )
 THEME_PREFIX = "opt/keycloak/themes/scnehaux/"
 
@@ -120,22 +122,31 @@ def fail(errors, message):
     print(f"::error::{message}")
 
 
+def glibc_file(target):
+    """Whether a build-id link's target, relative to the link, is one of the glibc files."""
+    path = target
+    while path.startswith("../"):
+        path = path[3:]
+    path = path.lstrip("/")
+    return path in GLIBC_FILES or path.startswith(("usr/lib64/audit/", "usr/lib64/gconv/", "usr/libexec/getconf/"))
+
+
 def check_contents(errors, label, entries, theme_dir):
     theme_files = set()
     for name, (meta, content) in sorted(entries.items()):
         if os.path.basename(name).startswith(".wh."):
             fail(errors, f"{label}: the kernel's layers delete {name}; they may only add")
             continue
-        trust = name.startswith(CA_CERTIFICATES_PREFIXES) or name in CA_CERTIFICATES_FILES
-        if not trust and not name.startswith(ALLOWED_PREFIXES) and not any(
-                p.startswith(name.rstrip("/") + "/") for p in ALLOWED_PREFIXES + CA_CERTIFICATES_FILES):
+        named = name in GLIBC_FILES
+        if not named and not name.startswith(ALLOWED_PREFIXES) and not any(
+                p.startswith(name.rstrip("/") + "/") for p in ALLOWED_PREFIXES + GLIBC_FILES):
             fail(errors, f"{label}: {name} is outside Keycloak's build output and the theme")
             continue
         if name.startswith(BUILD_ID_PREFIX) and meta[0] != tarfile.DIRTYPE and not (
-                meta[0] == tarfile.SYMTYPE and "/usr/lib64/libpcre2-" in meta[5]):
-            fail(errors, f"{label}: {name} is not a build-id link to a pcre2 library")
+                meta[0] == tarfile.SYMTYPE and glibc_file(meta[5])):
+            fail(errors, f"{label}: {name} is not a build-id link to a glibc file")
             continue
-        if trust:
+        if named:
             if content is not None and b"PRIVATE KEY" in content:
                 fail(errors, f"{label}: {name} carries a private key")
         elif name.lower().endswith(FORBIDDEN_SUFFIXES):
@@ -216,7 +227,7 @@ def compare(out, theme_tree):
                 # "Keycloak - Version 26.7.5"
                 version = content.decode().split()[-1]
     recorded = []
-    # The theme is one layer and the pcre2 upgrade another, so a tracked file is looked for in all of
+    # The theme is one layer and the glibc upgrade another, so a tracked file is looked for in all of
     # the kernel's layers together.
     themed_one, themed_two = set(), set()
     for index, (digest_one, digest_two) in enumerate(zip(ours_one, ours_two)):
@@ -274,7 +285,7 @@ def compare(out, theme_tree):
                 lines.append(f"    - `{entry}`")
     lines.append("- **Failed:** " + "; ".join(errors) if errors else "- Contents: upstream layers unchanged; "
                  "the kernel's layers hold only Keycloak's build output, the theme and the entrypoint as git holds "
-                 "them, and the pcre2 and ca-certificates upgrades.")
+                 "them, and the glibc upgrade.")
     summary("\n".join(lines))
     return 1 if errors else 0
 
