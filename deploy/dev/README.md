@@ -276,7 +276,7 @@ See the repository README.
 
 The kernel image is built from `image/Dockerfile`: the upstream digest, which must equal
 `image/keycloak.ref` (CI fails when they differ), plus this repository's login theme and, until the pin
-moves to a Keycloak image that carries them, `pcre2` 10.40-7.el9_8 and `ca-certificates` 2026.2.92 from a digest-pinned ubi9 stage
+moves to a Keycloak image that carries it, `glibc` 2.34-290.el9_9.2 from a digest-pinned ubi9 stage
 (TDD-identity-kernel-005 §Images the Stack Runs). `docker compose up -d --build` rebuilds it. Set `BUILD_REVISION=$(git rev-parse HEAD)` for that build to record the commit as the image's `org.opencontainers.image.revision` label (`unknown` without it); `deploy-dev` sets it and checks it. Upgrade 
 both together, only after `compat/` passes against the new digest and the `upgrade` job has
 written its release record, which says whether the previous release still starts on the
@@ -285,6 +285,22 @@ migrated database (TDD-identity-kernel-005 §Determining the Rollback Boundary).
 ```sh
 git pull && docker compose up -d --build --wait
 ```
+
+**Upgrading from 26.7 to 26.8.2.** Keycloak 26.8.2 accepts an Admin REST API token only when it carries
+the `kc-admin-api` audience, which a new client scope gives; Keycloak assigns that scope to `admin-cli`
+and the admin console only. Service accounts made before the upgrade lack it, and every admin call they
+make answers 401 until they get it. Once the upgraded kernel is up, run once for each existing one:
+
+```sh
+./admin-api-scope.sh                                                  # realm-apply, master realm
+./admin-api-scope.sh identity-control scnehaux                        # identity-control
+./admin-api-scope.sh identity-control-registration scnehaux           # its registration account
+```
+
+Each run is idempotent and does nothing on a release without the scope. `create-apply-client.sh` runs it
+for a new realm-apply account. The realm definition also lists the protocol mapper types a client
+administrator may manage (`allowedProtocolMapperTypesForClientAdministrators`), which 26.8.2 restricts to
+realm administrators otherwise; realm-apply writes it on its next run (TDD-identity-kernel-005 1.17.0).
 
 Postgres keeps the realm, users, and keys across restarts and upgrades. Back up the
 `postgres` volume before an upgrade either way ([Backups](#backups)). Redeploying the previous image is a recovery

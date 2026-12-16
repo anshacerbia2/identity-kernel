@@ -8,8 +8,8 @@ name: scnehaux-identity-dev
 
 services:
   postgres:
-    # postgres:17.12-alpine3.24, resolved from Docker Hub on 2026-11-13
-    image: postgres@sha256:34261f594522cf41dfcb76aefd42b9d201098b0e6b23c9c68733f169e4218b6f
+    # postgres:17.12-alpine3.24, rebuilt upstream on 2026-12-10, resolved from Docker Hub on 2026-12-11
+    image: postgres@sha256:df4939fd88f9ee26401fafed5288c170bd5898da6bf640aa904192aed8f18c1c
     restart: unless-stopped
     environment:
       POSTGRES_DB: keycloak
@@ -25,13 +25,13 @@ services:
     networks: [internal]
 
   keycloak:
-    # The kernel image: quay.io/keycloak/keycloak:26.7.5, the digest in image/keycloak.ref, with this
+    # The kernel image: quay.io/keycloak/keycloak:26.8.2, the digest in image/keycloak.ref, with this
     # repository's login theme (TDD-identity-kernel-005). `docker compose up -d --build` rebuilds it.
     build:
       context: ../..
       dockerfile: image/Dockerfile
       args:
-        KEYCLOAK_IMAGE: quay.io/keycloak/keycloak@sha256:37dbaf6f0722c9ec246335f36e1ef8b2e6cb960f7c27e0d8c615121a3d475a85
+        KEYCLOAK_IMAGE: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
       # The commit this image was built from, read back by deploy-dev from the image the running
       # container uses. CI passes GITHUB_SHA; on a server: BUILD_REVISION=$(git rev-parse HEAD)
       # (TDD-identity-kernel-005 §Images the Stack Runs).
