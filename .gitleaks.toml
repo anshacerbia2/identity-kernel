@@ -1,0 +1,12 @@
+# gitleaks configuration for scripts/secret-scan.sh (STD-IAM-001 §5, ISMS-005 T5): gitleaks's default
+# rules, and the findings that are not secrets, each allowed as narrowly as it can be, with the reason.
+# A real secret is never allowed here: it is revoked, then removed.
+title = "secret-scan"
+
+[extend]
+useDefault = true
+[[allowlists]]
+description = "The development server's public dev tunnel host names, written as examples in the docs; a host name is not a credential."
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^[a-z0-9]{8}-[0-9]{4}\.[a-z]+\.devtunnels\.ms$''']
